@@ -36,6 +36,8 @@ const authPrisma = prisma.$extends({
   },
 })
 
+const isCrossSiteHttps = config.betterAuthUrl.startsWith('https://')
+
 const auth = betterAuth({
   database: prismaAdapter(authPrisma, {
     provider: 'postgresql',
@@ -43,6 +45,18 @@ const auth = betterAuth({
   baseURL: config.betterAuthUrl,
   secret: config.betterAuthSecret,
   trustedOrigins: allowedOrigins,
+  // Vérifié dans better-auth 1.7.18 (dist/cookies/index.mjs) : même avec un baseURL
+  // en https://, sameSite reste 'lax' par défaut, ce qui coupe la session cross-domaine (RM4).
+  ...(isCrossSiteHttps
+    ? {
+        advanced: {
+          defaultCookieAttributes: {
+            sameSite: 'none' as const,
+            secure: true,
+          },
+        },
+      }
+    : {}),
   emailAndPassword: {
     enabled: true,
     autoSignIn: true,
