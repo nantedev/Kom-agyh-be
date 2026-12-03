@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: kommit-backend-agyh-nantedev
+    runtime: node
+    plan: free
+    branch: dev
+    autoDeploy: true
+    buildCommand: pnpm install --frozen-lockfile && pnpm build
+    startCommand: pnpm start
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: BETTER_AUTH_URL
+        value: https://kommit-backend-agyh-nantedev.onrender.com
+      - key: BETTER_AUTH_SECRET
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: http://localhost:5173,https://kommit-frontend-agyh-nantedev.vercel.app
