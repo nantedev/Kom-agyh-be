@@ -168,6 +168,10 @@ export const streamStandupConversation = async (
       return
     }
 
-    await onEvent({ type: 'error', error: mapLlmErrorToApiError(error) })
+    const apiError = mapLlmErrorToApiError(error)
+    const errorDetail = error instanceof Error ? error.message : apiError.message
+    console.error(`[standups] SSE error (${apiError.code}): ${errorDetail}`)
+
+    await onEvent({ type: 'error', error: apiError })
   }
 }

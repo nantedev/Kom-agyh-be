@@ -76,7 +76,10 @@ export const handleStandupConversation = async (
     await streamStandupConversation(messages, groqRepository, writeEvent, {
       signal: abortController.signal,
     })
-  } catch {
+  } catch (error) {
+    const errorDetail = error instanceof Error ? error.message : 'Unexpected SSE error'
+    console.error(`[standups] Unexpected SSE error: ${errorDetail}`)
+
     writeEvent({
       type: 'error',
       error: {

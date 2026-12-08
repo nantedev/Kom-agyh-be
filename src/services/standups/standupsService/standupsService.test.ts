@@ -536,5 +536,41 @@ describe("4. Les erreurs du flux et l'accès", () => {
         },
       ])
     })
+
+    it('loggue côté serveur le code et le détail d’une erreur Groq SSE sans les exposer au client', async () => {
+      const conversationHistory: Message[] = [{ role: 'user', content: 'Bonjour' }]
+      const providerError = Object.assign(new Error('Groq upstream 503 trace'), { status: 503 })
+      const emittedEvents: SseEvent[] = []
+      const llmClient: StandupLlmClient = {
+        streamChat: vi.fn().mockReturnValueOnce(createFailingStream([], providerError)),
+        generateSummary: vi.fn(),
+      }
+      const errorLogSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+      try {
+        await streamStandupConversation(conversationHistory, llmClient, (event) => {
+          emittedEvents.push(event)
+        })
+
+        expect(errorLogSpy).toHaveBeenCalledWith(
+          '[standups] SSE error (LLM_UNAVAILABLE): Groq upstream 503 trace'
+        )
+        const errorEvents = emittedEvents.filter(
+          (event): event is Extract<SseEvent, { type: 'error' }> => event.type === 'error'
+        )
+        expect(errorEvents).toEqual([
+          {
+            type: 'error',
+            error: {
+              code: 'LLM_UNAVAILABLE',
+              message: expect.any(String),
+            },
+          },
+        ])
+        expect(errorEvents[0]?.error.message).not.toContain('Groq upstream 503 trace')
+      } finally {
+        errorLogSpy.mockRestore()
+      }
+    })
   })
 })

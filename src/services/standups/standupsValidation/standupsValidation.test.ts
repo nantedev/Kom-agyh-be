@@ -123,6 +123,26 @@ describe('1. La conversation avec l’IA, en streaming', () => {
         },
       })
     })
+
+    it.each([
+      { payload: null, expectedMessage: 'Les données envoyées sont invalides' },
+      { payload: { messages: [null] }, expectedMessage: 'Le message est invalide' },
+    ])(
+      'renvoie un message français sans fuite Zod anglaise pour un objet conversation invalide (%o)',
+      ({ payload, expectedMessage }) => {
+        const invalidConversationInput = payload
+
+        const validationWithInvalidObject = validatePostConversation(invalidConversationInput)
+
+        expect(validationWithInvalidObject).toEqual({
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: expectedMessage,
+          },
+        })
+      }
+    )
   })
 })
 
@@ -199,6 +219,28 @@ describe("2. L'enregistrement du standup du jour", () => {
           error: {
             code: 'VALIDATION_ERROR',
             message: expect.any(String),
+          },
+        })
+      }
+    )
+
+    it.each([
+      { payload: null, expectedMessage: 'Les données envoyées sont invalides' },
+      { payload: {}, expectedMessage: 'Le résumé du standup est invalide' },
+      { payload: { summary: null }, expectedMessage: 'Le résumé du standup est invalide' },
+      { payload: { summary: 'texte' }, expectedMessage: 'Le résumé du standup est invalide' },
+    ])(
+      'renvoie un message français sans fuite Zod anglaise quand summary ou le corps manque (%o)',
+      ({ payload, expectedMessage }) => {
+        const invalidStandupInput = payload
+
+        const validationWithInvalidObject = validatePostStandup(invalidStandupInput)
+
+        expect(validationWithInvalidObject).toEqual({
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: expectedMessage,
           },
         })
       }
