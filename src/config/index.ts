@@ -25,4 +25,6 @@ export const config = {
   betterAuthUrl: process.env.BETTER_AUTH_URL ?? `http://localhost:${port}`,
   betterAuthSecret: process.env.BETTER_AUTH_SECRET,
   allowedOrigins: parseAllowedOrigins(process.env.ALLOWED_ORIGINS),
+  groqApiKey: process.env.GROQ_API_KEY,
+  groqModel: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
 }
