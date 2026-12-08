@@ -17,8 +17,25 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+  standups      Standup[]
 
   @@map("user")
+}
+
+model Standup {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jour      DateTime @db.Date
+  fait      String[]
+  blocages  String[]
+  prevu     String[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, jour])
+  @@index([userId])
+  @@map("standup")
 }
 
 model Session {
